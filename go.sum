@@ -1,5 +1,5 @@
-github.com/KoNekoD/go-querymap v1.0.3 h1:DXs6GWySf8HSx+yiY1R8CGOXqR2saOVjl4h0VmdUHiA=
-github.com/KoNekoD/go-querymap v1.0.3/go.mod h1:BrSWgD7ZWi50VOtzQBg8QPBlJ4tvJFVKvtRZ745sDso=
+github.com/KoNekoD/go-querymap v1.0.4 h1:jcNZlyjbEUD/DrUV2E45gt59YX2Zf7PJ82cZF8EJCgQ=
+github.com/KoNekoD/go-querymap v1.0.4/go.mod h1:BrSWgD7ZWi50VOtzQBg8QPBlJ4tvJFVKvtRZ745sDso=
 github.com/andybalholm/brotli v1.2.0 h1:ukwgCxwYrmACq68yiUqwIWnGY0cTPox/M94sVwToPjQ=
 github.com/andybalholm/brotli v1.2.0/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=

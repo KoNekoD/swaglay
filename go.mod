@@ -3,7 +3,7 @@ module github.com/KoNekoD/swaglay
 go 1.25.0
 
 require (
-	github.com/KoNekoD/go-querymap v1.0.3
+	github.com/KoNekoD/go-querymap v1.0.4
 	github.com/getkin/kin-openapi v0.132.0
 	github.com/go-playground/validator/v10 v10.26.0
 	github.com/gofiber/fiber/v3 v3.1.0
