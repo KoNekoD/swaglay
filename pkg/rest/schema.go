@@ -2,6 +2,7 @@ package rest
 
 import (
 	"fmt"
+	"maps"
 	"reflect"
 	"slices"
 	"sort"
@@ -63,9 +64,11 @@ func newPrimitiveSchema(paramType PrimitiveType) *openapi3.Schema {
 func (api *API) createOpenAPI() (spec *openapi3.T, err error) {
 	spec = newSpec(api.Name)
 	// Add all the routes.
-	for pattern, methodToRoute := range api.Routes {
+	for _, pattern := range slices.Sorted(maps.Keys(api.Routes)) {
+		methodToRoute := api.Routes[pattern]
 		path := &openapi3.PathItem{}
-		for method, route := range methodToRoute {
+		for _, method := range slices.Sorted(maps.Keys(methodToRoute)) {
+			route := methodToRoute[method]
 			op := &openapi3.Operation{}
 
 			// Add the Header params.
@@ -150,7 +153,8 @@ func (api *API) createOpenAPI() (spec *openapi3.T, err error) {
 			}
 
 			// Handle response types.
-			for status, model := range route.Models.Responses {
+			for _, status := range slices.Sorted(maps.Keys(route.Models.Responses)) {
+				model := route.Models.Responses[status]
 				name, schema, err := api.RegisterModel(model)
 				if err != nil {
 					return spec, err
