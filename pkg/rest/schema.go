@@ -145,7 +145,7 @@ func (api *API) createOpenAPI() (spec *openapi3.T, err error) {
 				}
 
 				op.RequestBody = &openapi3.RequestBodyRef{
-					Value: openapi3.NewRequestBody().WithContent(types),
+					Value: openapi3.NewRequestBody().WithContent(types).WithRequired(route.RequestBodyRequired),
 				}
 			}
 

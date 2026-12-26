@@ -58,7 +58,8 @@ type Route struct {
 	// Description for the route.
 	Description string
 
-	RequestContentType []string
+	RequestContentType  []string
+	RequestBodyRequired bool
 }
 
 // Params is a route parameter.
@@ -187,6 +188,7 @@ func (api *API) Merge(r Route) {
 	mergeMap(toUpdate.Params.Query, r.Params.Query)
 	if toUpdate.Models.Request.Type == nil {
 		toUpdate.Models.Request = r.Models.Request
+		toUpdate.RequestBodyRequired = r.RequestBodyRequired
 	}
 	mergeMap(toUpdate.Models.Responses, r.Models.Responses)
 }

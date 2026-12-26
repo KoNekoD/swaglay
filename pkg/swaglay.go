@@ -111,6 +111,7 @@ func registerHandler(resourceName, url, method, name string, in any, out any) {
 	pathDescription := getPathDescription(resourceName, method, isCollection)
 
 	operation.HasDescription(pathDescription)
+	operation.RequestBodyRequired = in != nil && (method == http.MethodPost || method == http.MethodPut)
 
 	switch method {
 	case http.MethodGet:
