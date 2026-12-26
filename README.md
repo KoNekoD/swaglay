@@ -31,31 +31,21 @@ project [here](https://github.com/KoNekoD/swaglay/tree/main/tests/examples/fiber
 
 - [API Reference](https://godoc.org/github.com/KoNekoD/swaglay/pkg)
 
-### Generating and serving OpenAPI
+### Serving a prebuilt OpenAPI document
 
-Use the same application function to register routes at build time and at
-server startup. It initializes the Fiber adapter and declares the endpoints.
+Generate the document with the existing `SetupApi(title)` and `Api.Spec()`
+calls during the application build. The title sets `info.title`.
 
-```go
-// Build command
-collector := swaglay.BeginOpenAPICollection("Store")
-registerRoutes()
-spec, err := collector.Spec()
-// Check err, then serialize spec and package it with the server.
-```
+At server startup, skip schema generation before registering routes:
 
 ```go
-// Server startup
-swaglay.DisableOpenAPICollection()
-registerRoutes()
-// Serve the packaged JSON separately.
+swaglay.DisableOpenAPIGeneration()
+registerRoutes() // The application binds its handlers and middleware as usual.
 ```
 
-`BeginOpenAPICollection` replaces the current document. The legacy
-`SetupApi` function still starts a fresh document. Disabling collection
-sets `swaglay.Api` to nil and skips model and operation discovery.
-Fiber still installs handlers and middleware. Select the mode before
-registration. The collector is process-wide and cannot be switched concurrently.
+Serve the packaged document separately. Disabling generation clears
+`swaglay.Api`. Calling `SetupApi` again starts a fresh document. These settings
+are process-wide. Change them only before registration.
 
 ### How to test.
 

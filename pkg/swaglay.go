@@ -13,28 +13,19 @@ import (
 )
 
 var Api *rest.API
-var collectionDisabled bool
+var generationDisabled bool
 
-// DisableOpenAPICollection skips model and operation discovery during subsequent
-// route registration. Adapters still bind handlers and middleware. Api becomes nil.
-// Change this process-wide setting only before registering routes, never concurrently.
-func DisableOpenAPICollection() {
-	collectionDisabled = true
+// DisableOpenAPIGeneration skips model and operation registration while adapters
+// still bind HTTP handlers. Call before registering routes. Like SetupApi, this
+// changes process-wide state and must not run concurrently with registration.
+func DisableOpenAPIGeneration() {
+	generationDisabled = true
 	Api = nil
 }
 
-// SetupApi starts a fresh OpenAPI document for existing callers.
-//
-// Deprecated: use BeginOpenAPICollection.
+// SetupApi starts a fresh document with name as its OpenAPI info.title.
 func SetupApi(name string) {
-	BeginOpenAPICollection(name)
-}
-
-// BeginOpenAPICollection starts a fresh OpenAPI document and returns the collector
-// used by subsequent route registrations. Call its Spec method after registration.
-// It replaces the process-wide Api. Never switch collectors concurrently.
-func BeginOpenAPICollection(name string) *rest.API {
-	collectionDisabled = false
+	generationDisabled = false
 	Api = rest.NewAPI(name)
 
 	_, _, err := Api.RegisterModel(rest.ModelOf[dtos.NotFound](), rest.WithDescription("Resource not found"))
@@ -51,11 +42,10 @@ func BeginOpenAPICollection(name string) *rest.API {
 	if err != nil {
 		panic(err)
 	}
-	return Api
 }
 
 func register(values ...any) {
-	if collectionDisabled {
+	if generationDisabled {
 		return
 	}
 	for _, value := range values {
@@ -84,7 +74,7 @@ func assertApiIsSetup() {
 }
 
 func registerHandler(resourceName, url, method, name string, in any, out any) {
-	if collectionDisabled {
+	if generationDisabled {
 		return
 	}
 	assertApiIsSetup()
