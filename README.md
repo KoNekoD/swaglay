@@ -44,3 +44,21 @@ make run_tests
 # If coverage needed
 make run_coverage_test
 ```
+
+### Benchmark enum discovery
+
+Run from the module root with Go 1.25 or newer.
+
+```sh
+GOMAXPROCS=4 go test ./pkg -run '^$' -bench '^BenchmarkEnumDiscovery$' -benchmem -benchtime=5x -count=10
+```
+
+Each iteration creates a fresh API, registers a response model with a string enum
+and generates the specification. The three cases add 0, 1 or 10 GET routes
+whose query parameters use an integer enum from the same package. The first
+case measures the cost without reuse. The benchmark checks the generated enum
+values after timing. Allocation counts cover the Go benchmark process only.
+
+To compare with an earlier revision, run the same command there with
+`pkg/enum_benchmark_test.go` and `pkg/rest/testdata/states` copied from this
+revision. Save each run to a separate file and run `benchstat before.txt after.txt`.

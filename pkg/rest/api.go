@@ -23,6 +23,7 @@ func WithApplyCustomSchemaToType(f func(t reflect.Type, s *openapi3.Schema)) API
 func NewAPI(name string, opts ...APIOpts) *API {
 	api := &API{
 		Name:       name,
+		enums:      make(enumCache),
 		KnownTypes: defaultKnownTypes,
 		Routes:     make(map[Pattern]MethodToRoute),
 		// map of model name to schema.
@@ -157,6 +158,7 @@ type API struct {
 	// It's possible to customise the models prior to generation of the OpenAPI specification
 	// by editing this value.
 	models map[string]*openapi3.Schema
+	enums  enumCache
 
 	// KnownTypes are added to the OpenAPI specification output.
 	// The default implementation:

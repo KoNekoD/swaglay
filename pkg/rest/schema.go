@@ -265,12 +265,21 @@ func WithEnumConstants[T ~string | constraints.Integer]() ModelOpts {
 }
 
 func WithEnumConstantsByValue(ty reflect.Type) ModelOpts {
+	return enumCache(nil).option(ty)
+}
+
+// WithEnumConstantsByValue shares the document's enum index with query parameters.
+func (api *API) WithEnumConstantsByValue(ty reflect.Type) ModelOpts {
+	return api.enums.option(ty)
+}
+
+func (cache enumCache) option(ty reflect.Type) ModelOpts {
 	return func(s *openapi3.Schema) {
 		s.Type = &openapi3.Types{openapi3.TypeString}
 		if ty.Kind() != reflect.String {
 			s.Type = &openapi3.Types{openapi3.TypeInteger}
 		}
-		enum, err := Get(ty)
+		enum, err := cache.values(ty)
 		if err != nil {
 			panic(err)
 		}
@@ -343,7 +352,7 @@ func (api *API) RegisterModel(model Model, opts ...ModelOpts) (name string, sche
 		schema = openapi3.NewStringSchema()
 
 		if typeName := t.Name(); typeName != "string" {
-			enumCases, err := Get(t)
+			enumCases, err := api.enums.values(t)
 			if err != nil {
 				panic(err)
 			}
