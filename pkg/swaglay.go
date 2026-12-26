@@ -13,18 +13,28 @@ import (
 )
 
 var Api *rest.API
-var routesOnly bool
+var collectionDisabled bool
 
-// SetupRoutesOnly lets adapters bind handlers without collecting an OpenAPI
-// document. Api stays nil. Like SetupApi, call this once before registration,
-// never concurrently with registration or request handling.
-func SetupRoutesOnly() {
-	routesOnly = true
+// DisableOpenAPICollection skips model and operation discovery during subsequent
+// route registration. Adapters still bind handlers and middleware. Api becomes nil.
+// Change this process-wide setting only before registering routes, never concurrently.
+func DisableOpenAPICollection() {
+	collectionDisabled = true
 	Api = nil
 }
 
+// SetupApi starts a fresh OpenAPI document for existing callers.
+//
+// Deprecated: use BeginOpenAPICollection.
 func SetupApi(name string) {
-	routesOnly = false
+	BeginOpenAPICollection(name)
+}
+
+// BeginOpenAPICollection starts a fresh OpenAPI document and returns the collector
+// used by subsequent route registrations. Call its Spec method after registration.
+// It replaces the process-wide Api. Never switch collectors concurrently.
+func BeginOpenAPICollection(name string) *rest.API {
+	collectionDisabled = false
 	Api = rest.NewAPI(name)
 
 	_, _, err := Api.RegisterModel(rest.ModelOf[dtos.NotFound](), rest.WithDescription("Resource not found"))
@@ -41,10 +51,11 @@ func SetupApi(name string) {
 	if err != nil {
 		panic(err)
 	}
+	return Api
 }
 
 func register(values ...any) {
-	if routesOnly {
+	if collectionDisabled {
 		return
 	}
 	for _, value := range values {
@@ -73,7 +84,7 @@ func assertApiIsSetup() {
 }
 
 func registerHandler(resourceName, url, method, name string, in any, out any) {
-	if routesOnly {
+	if collectionDisabled {
 		return
 	}
 	assertApiIsSetup()

@@ -24,7 +24,7 @@ func TestRoutesOnlyWithoutGo(t *testing.T) {
 	app := fiber.New()
 	adapter.FiberApp = app
 	adapter.Fiber = app.Group("/api")
-	swaglay.SetupRoutesOnly()
+	swaglay.DisableOpenAPICollection()
 	t.Cleanup(func() {
 		adapter.FiberApp = nil
 		adapter.Fiber = nil
@@ -62,13 +62,31 @@ func TestRoutesOnlyWithoutGo(t *testing.T) {
 		t.Fatal("routes-only registration created a document")
 	}
 	// Explicitly switching back must restore normal collection.
-	swaglay.SetupApi("example")
+	collector := swaglay.BeginOpenAPICollection("example")
 	swaglay.RegisterHandler("items", "/items", "GET", "List items")
-	spec, err := swaglay.Api.Spec()
+	spec, err := collector.Spec()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if spec.Paths.Find("/items") == nil {
-		t.Fatal("SetupApi did not restore collection")
+		t.Fatal("missing operation after resuming OpenAPI collection")
+	}
+}
+
+func TestSetupApiStartsFreshDocument(t *testing.T) {
+	previous := swaglay.BeginOpenAPICollection("first")
+	swaglay.RegisterHandler("items", "/items", "GET", "List items")
+	swaglay.DisableOpenAPICollection()
+	swaglay.SetupApi("second")
+	if swaglay.Api == nil || swaglay.Api == previous {
+		t.Fatal("expected a fresh collector")
+	}
+	swaglay.RegisterHandler("orders", "/orders", "GET", "List orders")
+	spec, err := swaglay.Api.Spec()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if spec.Paths.Find("/orders") == nil || spec.Paths.Find("/items") != nil {
+		t.Fatal("legacy registration did not start a fresh document")
 	}
 }
