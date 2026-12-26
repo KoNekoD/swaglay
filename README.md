@@ -31,10 +31,21 @@ project [here](https://github.com/KoNekoD/swaglay/tree/main/tests/examples/fiber
 
 - [API Reference](https://godoc.org/github.com/KoNekoD/swaglay/pkg)
 
-The library revolves around a global instance of `Api` created via `SetupApi`.
-Handlers are registered using the generic helper functions from.
-Once all handlers have been added, call `Api.Spec()` to get
-the value of `openapi3.T` and represent it as JSON.
+### Serving a prebuilt OpenAPI document
+
+Generate the document with the existing `SetupApi(title)` and `Api.Spec()`
+calls during the application build. The title sets `info.title`.
+
+At server startup, skip schema generation before registering routes:
+
+```go
+swaglay.DisableOpenAPIGeneration()
+registerRoutes() // The application binds its handlers and middleware as usual.
+```
+
+Serve the packaged document separately. Disabling generation clears
+`swaglay.Api`. Calling `SetupApi` again starts a fresh document. These settings
+are process-wide. Change them only before registration.
 
 ### How to test.
 

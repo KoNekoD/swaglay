@@ -13,8 +13,19 @@ import (
 )
 
 var Api *rest.API
+var generationDisabled bool
 
+// DisableOpenAPIGeneration skips model and operation registration while adapters
+// still bind HTTP handlers. Call before registering routes. Like SetupApi, this
+// changes process-wide state and must not run concurrently with registration.
+func DisableOpenAPIGeneration() {
+	generationDisabled = true
+	Api = nil
+}
+
+// SetupApi starts a fresh document with name as its OpenAPI info.title.
 func SetupApi(name string) {
+	generationDisabled = false
 	Api = rest.NewAPI(name)
 
 	_, _, err := Api.RegisterModel(rest.ModelOf[dtos.NotFound](), rest.WithDescription("Resource not found"))
@@ -34,6 +45,9 @@ func SetupApi(name string) {
 }
 
 func register(values ...any) {
+	if generationDisabled {
+		return
+	}
 	for _, value := range values {
 		Api.MustRegisterModel(rest.ModelOfReflect(value))
 	}
@@ -60,6 +74,9 @@ func assertApiIsSetup() {
 }
 
 func registerHandler(resourceName, url, method, name string, in any, out any) {
+	if generationDisabled {
+		return
+	}
 	assertApiIsSetup()
 	const separator = "-"
 	name = regexp.MustCompile(`\s+`).ReplaceAllString(name, separator)            // Spaces to "_"
