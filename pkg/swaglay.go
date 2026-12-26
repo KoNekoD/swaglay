@@ -13,8 +13,18 @@ import (
 )
 
 var Api *rest.API
+var routesOnly bool
+
+// SetupRoutesOnly lets adapters bind handlers without collecting an OpenAPI
+// document. Api stays nil. Like SetupApi, call this once before registration,
+// never concurrently with registration or request handling.
+func SetupRoutesOnly() {
+	routesOnly = true
+	Api = nil
+}
 
 func SetupApi(name string) {
+	routesOnly = false
 	Api = rest.NewAPI(name)
 
 	_, _, err := Api.RegisterModel(rest.ModelOf[dtos.NotFound](), rest.WithDescription("Resource not found"))
@@ -34,6 +44,9 @@ func SetupApi(name string) {
 }
 
 func register(values ...any) {
+	if routesOnly {
+		return
+	}
 	for _, value := range values {
 		Api.MustRegisterModel(rest.ModelOfReflect(value))
 	}
@@ -60,6 +73,9 @@ func assertApiIsSetup() {
 }
 
 func registerHandler(resourceName, url, method, name string, in any, out any) {
+	if routesOnly {
+		return
+	}
 	assertApiIsSetup()
 	const separator = "-"
 	name = regexp.MustCompile(`\s+`).ReplaceAllString(name, separator)            // Spaces to "_"

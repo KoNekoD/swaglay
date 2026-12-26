@@ -36,6 +36,31 @@ Handlers are registered using the generic helper functions from.
 Once all handlers have been added, call `Api.Spec()` to get
 the value of `openapi3.T` and represent it as JSON.
 
+### Serving a prebuilt document
+
+If you generate the OpenAPI document during the build, register the same
+routes in the server without looking up enum constants in Go source.
+
+```go
+// Generator process
+swaglay.SetupApi("Store")
+registerRoutes()
+spec, err := swaglay.Api.Spec()
+// Check err, then serialize spec and package it with the server.
+```
+
+```go
+// Server process
+swaglay.SetupRoutesOnly()
+registerRoutes()
+// Serve the packaged JSON separately.
+```
+
+Both examples assume the application initializes its Fiber adapter in
+`registerRoutes`. In routes-only mode `swaglay.Api` is nil. Calling
+`SetupApi` starts a fresh document. Choose the mode before registering
+routes. Like the adapter, the setting is process-wide.
+
 ### How to test.
 
 ```shell
