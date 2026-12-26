@@ -49,14 +49,14 @@ func TestRequestValidationTag(t *testing.T) {
 
 func TestRequiredFieldKeepsSharedEnumNullable(t *testing.T) {
 	type input struct {
-		Mode     *string `json:"mode" validate:"required"`
+		Mode     *string `json:"mode" binding:"required"`
 		Previous *string `json:"previous"`
 	}
 	enum := openapi3.NewStringSchema().WithEnum("read", "write").WithNullable()
 	shared := openapi3.NewSchemaRef("#/components/schemas/Mode", enum)
 	schema := openapi3.NewObjectSchema()
 	schema.Properties = openapi3.Schemas{"mode": shared, "previous": shared}
-	ref := requiredInputFields(openapi3.NewSchemaRef("", schema), reflect.TypeFor[input](), "validate")
+	ref := requiredInputFields(openapi3.NewSchemaRef("", schema), reflect.TypeFor[input](), "binding")
 	fields := ref.Value.Properties
 	if fields["mode"].Ref != "" || fields["mode"].Value.Nullable || len(fields["mode"].Value.Enum) != 2 {
 		t.Fatal("expected a non-nullable enum on the required field")

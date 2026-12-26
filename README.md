@@ -47,20 +47,25 @@ make run_coverage_test
 
 ### Required JSON input fields
 
-Configure the validation tag before calling `Spec()` if your validator uses a leading
-`required` rule on top-level fields.
+By default, Swaglay reads only `binding`. A leading `required` rule on a direct
+JSON field makes the field required and non-nullable in the request schema.
 
 ```go
-swaglay.SetupApi("Example")
-swaglay.Api.RequestValidationTag = "binding"
-
 type Update struct {
     Enabled *bool `json:"enabled" binding:"required"`
 }
+
+swaglay.SetupApi("Example") // enabled must be present, false is valid
 ```
 
-The generated JSON request schema requires `enabled` and accepts `false`.
-Omitting the field or sending `null` fails schema validation. The setting is
-disabled by default. It leaves shared response schemas and request body
-presence unchanged. Nested fields, embedded structs and conditional rules
-retain their existing schema inference.
+Choose one setup per document. A custom tag replaces the default.
+
+```go
+swaglay.SetupApi("Example", swaglay.WithRequestValidationTag("rules")) // rules:"required"
+swaglay.SetupApi("Example", swaglay.WithRequestValidationTag(""))      // ignore validation tags
+```
+
+This changes generated JSON request schemas only. Runtime validation, body
+presence and shared response components stay unchanged. Nested and embedded
+fields, conditional rules and constraints such as `min=1` retain their existing
+schema inference.
