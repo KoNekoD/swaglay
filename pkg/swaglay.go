@@ -120,7 +120,7 @@ func registerHandler(resourceName, url, method, name string, in any, out any) {
 			HasResponseModel(http.StatusNotFound, rest.ModelOf[dtos.NotFound]())
 
 		if reflect.TypeOf(in) != nil {
-			parameters, err := swaglay_qf.NewQueryParametersFromValue(in)
+			parameters, err := swaglay_qf.NewQueryParametersWithEnums(in, Api.WithEnumConstantsByValue)
 			if err != nil {
 				panic(err)
 			}

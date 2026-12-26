@@ -14,6 +14,11 @@ type QueryParameter struct {
 }
 
 func NewQueryParametersFromValue(v any) ([]QueryParameter, error) {
+	return NewQueryParametersWithEnums(v, rest.WithEnumConstantsByValue)
+}
+
+// NewQueryParametersWithEnums uses the supplied enum resolver for named query fields.
+func NewQueryParametersWithEnums(v any, enum func(reflect.Type) rest.ModelOpts) ([]QueryParameter, error) {
 	if reflect.TypeOf(v).Kind() != reflect.Struct {
 		return nil, fmt.Errorf("only structs can be converted to query parameters")
 	}
@@ -22,7 +27,7 @@ func NewQueryParametersFromValue(v any) ([]QueryParameter, error) {
 	flattened := flattenStruct(v)
 
 	for propertyPath, itemValue := range flattened {
-		parameterType, opts := resolveSwaggerType(itemValue.Value.Type().Name(), itemValue.Value)
+		parameterType, opts := resolveSwaggerType(itemValue.Value.Type().Name(), itemValue.Value, enum)
 
 		custom := func(s *openapi3.Parameter) {
 			for _, opt := range opts {
@@ -61,7 +66,7 @@ func resolvePrimitiveSwaggerType(s string) rest.PrimitiveType {
 	}
 }
 
-func resolveSwaggerType(s string, v reflect.Value) (rest.PrimitiveType, []rest.ModelOpts) {
+func resolveSwaggerType(s string, v reflect.Value, enum func(reflect.Type) rest.ModelOpts) (rest.PrimitiveType, []rest.ModelOpts) {
 	// Not supported types:
 	//  * array: No associative array exists in Go,
 	//    only maps(without keys names declaration) and structs(used as object)
@@ -80,7 +85,7 @@ func resolveSwaggerType(s string, v reflect.Value) (rest.PrimitiveType, []rest.M
 		return rest.PrimitiveTypeBool, nil
 	default:
 		// It's more like it's all Enum
-		return resolvePrimitiveSwaggerType(v.Kind().String()), []rest.ModelOpts{rest.WithEnumConstantsByValue(v.Type())}
+		return resolvePrimitiveSwaggerType(v.Kind().String()), []rest.ModelOpts{enum(v.Type())}
 	}
 }
 
