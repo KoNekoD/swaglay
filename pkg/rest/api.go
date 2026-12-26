@@ -145,6 +145,10 @@ type API struct {
 
 	IncludePkgPaths bool
 
+	// RequestValidationTag names the struct tag that marks required JSON input fields.
+	// An empty tag preserves the default schema inference.
+	RequestValidationTag string
+
 	// StripPkgPaths to strip from the type names in the OpenAPI output to avoid
 	// leaking internal implementation details such as internal repo names.
 	//

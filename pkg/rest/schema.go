@@ -192,6 +192,9 @@ func (api *API) createOpenAPI() (spec *openapi3.T, err error) {
 	if err = loader.ResolveRefsIn(spec, nil); err != nil {
 		return spec, fmt.Errorf("failed to resolve, due to external references: %w", err)
 	}
+	if api.RequestValidationTag != "" {
+		api.applyRequestValidation(spec)
+	}
 	if err = spec.Validate(loader.Context); err != nil {
 		return spec, fmt.Errorf("failed validation: %w", err)
 	}
