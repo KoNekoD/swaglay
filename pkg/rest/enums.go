@@ -28,9 +28,16 @@ func Get(ty reflect.Type) ([]any, error) {
 	config.Fset = token.NewFileSet()
 	pkgs, err := packages.Load(config, ty.PkgPath())
 	if err != nil {
-		return nil, fmt.Errorf("could not load package %q", ty.PkgPath())
+		return nil, fmt.Errorf("could not load package %q: %w", ty.PkgPath(), err)
+	}
+	if len(pkgs) == 0 {
+		return nil, fmt.Errorf("package %q not found", ty.PkgPath())
 	}
 	for _, p := range pkgs {
+		// Load can return partial syntax and type information alongside diagnostics.
+		if len(p.Errors) != 0 {
+			return nil, fmt.Errorf("could not load package %q: %v", ty.PkgPath(), p.Errors)
+		}
 		for _, syn := range p.Syntax {
 			for _, d := range syn.Decls {
 				if _, ok := d.(*ast.GenDecl); !ok {
