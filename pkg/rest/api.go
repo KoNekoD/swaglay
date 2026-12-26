@@ -22,9 +22,10 @@ func WithApplyCustomSchemaToType(f func(t reflect.Type, s *openapi3.Schema)) API
 // NewAPI creates a new API from the router.
 func NewAPI(name string, opts ...APIOpts) *API {
 	api := &API{
-		Name:       name,
-		KnownTypes: defaultKnownTypes,
-		Routes:     make(map[Pattern]MethodToRoute),
+		Name:                 name,
+		RequestValidationTag: "binding",
+		KnownTypes:           defaultKnownTypes,
+		Routes:               make(map[Pattern]MethodToRoute),
 		// map of model name to schema.
 		models:   make(map[string]*openapi3.Schema),
 		comments: make(map[string]map[string]string),
@@ -144,6 +145,10 @@ type API struct {
 	Routes map[Pattern]MethodToRoute
 
 	IncludePkgPaths bool
+
+	// RequestValidationTag names the struct tag that marks required JSON input fields.
+	// Defaults to "binding". An empty tag disables validation tag inference.
+	RequestValidationTag string
 
 	// StripPkgPaths to strip from the type names in the OpenAPI output to avoid
 	// leaking internal implementation details such as internal repo names.
